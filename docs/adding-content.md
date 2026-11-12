@@ -15,8 +15,8 @@ candidates), `call.html` (the 2025 call for candidates, now closed),
    `2026-univr-winterschool.html` for a text page with a side column,
    `candidates.html` for a page of cards. Name an event page with its year
    first, as `2026-univr-winterschool.html` is.
-2. **Set the `<head>`**, following "Head metadata" below: at least a title of
-   its own.
+2. **Set the `<head>`**, following "Head metadata" below: a title,
+   description and URL of its own.
 3. **Keep the frame**: the header with hero and `svg.bottom` wave, then the
    nav, `<main>` and the footer, as described in
    [design.md](design.md#layout). Change only the hero's `.sub-heading` and the
@@ -30,8 +30,8 @@ candidates), `call.html` (the 2025 call for candidates, now closed),
    new page's own link only.
 5. **Use root-relative paths** for every asset and link (`/styles.css`,
    `/logos/…`), so the page works at any URL.
-6. **Check it locally** (see the README) at both a wide window and a narrow
-   one.
+6. **Check it**: `python3 tools/lint.py`, then locally (see the README) at
+   both a wide window and a narrow one.
 
 A new file or directory at the root that is not part of the site (notes,
 sources, tooling) goes in `.pagesignore` and in the README's asset table as a
@@ -39,18 +39,25 @@ sources, tooling) goes in `.pagesignore` and in the README's asset table as a
 
 ## Head metadata
 
-What every page has today: `charset`, `viewport` and a `<title>`. Nothing else.
-None has a description, social preview tags (`og:*`), a canonical URL or a
-favicon, and `call.html` uses the same title as `index.html`. Fixing that is
-one change across all pages, and has not been decided yet. Ask before adding
-any of these to one page only.
-
-The pattern every page follows, in this order:
+The pattern every page follows, in this order. Of the lines after the title,
+only the description, the two URLs and the `og:title` and `og:description`
+change from page to page; `tools/lint.py` checks that each is there.
 
 ```html
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>ARMADA …</title>
+<meta name="description" content="…" />
+<link rel="canonical" href="https://armada-dn.eu/<page>.html" />
+<link rel="icon" type="image/png" href="/logos/armada-mark-512.png" />
+<link rel="apple-touch-icon" href="/logos/armada-mark-180.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="ARMADA Doctoral Network" />
+<meta property="og:title" content="(the title)" />
+<meta property="og:description" content="(the description)" />
+<meta property="og:url" content="(the canonical URL)" />
+<meta property="og:image" content="https://armada-dn.eu/logos/armada-share.jpg" />
+<meta property="og:image:alt" content="The ARMADA logo, with the Horizon Europe funding statement and the EU flag" />
 <!-- Google Fonts: preconnect to both hosts, then one stylesheet -->
 <!-- Font Awesome 5.6.3 -->
 <link rel="stylesheet" href="/pure-min.css" />
@@ -59,8 +66,17 @@ The pattern every page follows, in this order:
 ```
 
 Titles start with "ARMADA" and name the page: "ARMADA Doctoral Candidates",
-"ARMADA Winter School 2026". The home page is "ARMADA: Reliable Conversational
-Data Exploration".
+"ARMADA Winter School 2026", "ARMADA Call for Doctoral Candidates 2025". The
+home page is "ARMADA: Reliable Conversational Data Exploration", and no two
+pages share a title.
+
+The description is one sentence, under about 160 characters, saying what the
+page holds, in the voice of [voice.md](voice.md). The canonical URL and
+`og:url` are absolute: `https://armada-dn.eu/` for the home page,
+`https://armada-dn.eu/<page>.html` for the others. The favicon is the ARMADA
+mark alone, cropped from `logos/armada-logo-c-v.png`; the share image is
+`logos/armada-share.jpg`, the horizontal logo with the funding statement, on
+white because some link previews show a transparent background as black.
 
 ## Adding a doctoral candidate
 
