@@ -78,6 +78,14 @@ mark alone, cropped from `logos/armada-logo-c-v.png`; the share image is
 `logos/armada-share.jpg`, the horizontal logo with the funding statement, on
 white because some link previews show a transparent background as black.
 
+## Adding a photo
+
+Photos go in `images/`, named with the year first (`2026-<name>.jpg`), as JPEG,
+1600 to 2000 pixels wide and under 1 MB: twice the main column, so they stay
+sharp on high-density screens. A camera original is tens of megabytes; resize
+it before adding it, for example with `sips -s format jpeg -s formatOptions 75
+-Z 1600 <original> --out images/<name>.jpg` on macOS.
+
 ## Adding a doctoral candidate
 
 On `candidates.html`, inside the `pure-g gutters` grid of their work package
