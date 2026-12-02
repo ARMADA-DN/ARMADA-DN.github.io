@@ -208,11 +208,6 @@
     fill: var(--page-color);
   }
 
-  body > header svg.top {
-    margin-top: -2em;
-    margin-bottom: -5em;
-  }
-
   body > header #h-logo {
     width: 6em;
     height: auto;
