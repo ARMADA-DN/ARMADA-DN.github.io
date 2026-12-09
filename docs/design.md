@@ -397,14 +397,7 @@ page.
 
 To fix on purpose, not in passing:
 
-- **SVG presentation attribute.** `call.html` has a visible `svg.top` with
-  `fill="#000A14"` in the markup (commented out on the other pages), which
-  breaks the rule that presentation lives in the stylesheet. The bottom wave
-  already takes its fill from `styles.css` (`--page-color`).
 - **Older sizes.** The hero and the side column logo still set their own
   sizes outside the scale.
-- **Mixed paths.** Most assets use root-relative paths (`/styles.css`), but some
-  `img` tags use relative ones (`logos/…`, `./images/…`). Both work from the
-  root. New markup uses root-relative.
 - **Mixed indentation** in `styles.css`: rules are indented by two spaces up to
   the footer and start at column 0 after it. Match the surrounding block.

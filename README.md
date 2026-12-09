@@ -16,6 +16,20 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000/>.
 
+## Checking
+
+Run the static checks before every commit that changes the site:
+
+```sh
+python3 tools/lint.py
+```
+
+It checks the rules in `docs/` that need no browser: balanced tags, no
+presentation in the markup, root-relative paths that resolve, the head
+metadata, classes the stylesheet or the design guide knows, hex values only in
+`:root`, and that every path in the root is in the asset table below. A
+non-zero exit lists what to fix.
+
 ## Deployment
 
 Every push to `main` runs `.github/workflows/pages.yml`, which stages the site
@@ -45,7 +59,7 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 
 | Path | Kind | What |
 | - | - | - |
-| `index.html`, `call.html`, `2026-univr-winterschool.html`, `2026-cnrs-summerschool.html` | site | Pages |
+| `index.html`, `candidates.html`, `call.html`, `2026-univr-winterschool.html`, `2026-cnrs-summerschool.html` | site | Pages |
 | `styles.css` | site | The site's own styles |
 | `pure-min.css`, `grids-responsive-min.css` | site | Pure 3.1.0, vendored, replaced, never edited |
 | `logos/`, `images/`, `armada-logo.png`, `euflag.png` | site | Images |
@@ -59,3 +73,4 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 | `.gitignore` | doc | Git ignore list |
 | `.gitidentity.example` | doc | Commit identity template |
 | `.pagesignore` | doc | What the deploy leaves out |
+| `tools/` | doc | The static checks |
