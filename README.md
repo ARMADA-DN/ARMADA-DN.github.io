@@ -30,10 +30,25 @@ metadata, classes the stylesheet or the design guide knows, hex values only in
 `:root`, and that every path in the root is in the asset table below. A
 non-zero exit lists what to fix.
 
+`.github/workflows/lint.yml` runs the same check on every pull request to
+`main`, together with [ruff](https://docs.astral.sh/ruff/) on `tools/`, set up
+in `ruff.toml`.
+
+Enable the commit hooks once per clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+They refuse a commit that adds a machine-local absolute path, and run ruff on a
+commit that changes Python, at the version CI pins. Ruff runs through `uvx`, so
+install [uv](https://docs.astral.sh/uv/) before changing anything in `tools/`.
+
 ## Deployment
 
-Every push to `main` runs `.github/workflows/pages.yml`, which stages the site
-with `.github/pages-stage.sh`: everything is copied into `_site/` except what
+Every push to `main` runs `.github/workflows/pages.yml`, which runs
+`tools/lint.py`, stops if it fails, and otherwise stages the site with
+`.github/pages-stage.sh`: everything is copied into `_site/` except what
 `.pagesignore` lists, and the deploy fails if a `doc` asset below would be
 published anyway. A push to `main` is a deployment.
 
@@ -70,8 +85,9 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 | `AGENTS.md` | doc | Rules for coding agents |
 | `CONTRIBUTING.md` | doc | How to propose a change |
 | `docs/` | doc | Voice, design and content guides |
-| `.github/` | doc | Pages workflow and stage script |
+| `.github/` | doc | Deploy and lint workflows, stage script |
 | `.githooks/` | doc | Commit hooks |
+| `ruff.toml` | doc | Ruff settings for `tools/` |
 | `.gitignore` | doc | Git ignore list |
 | `.gitidentity.example` | doc | Commit identity template |
 | `.pagesignore` | doc | What the deploy leaves out |

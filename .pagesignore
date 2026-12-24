@@ -17,3 +17,4 @@
 /.gitidentity.example
 /.pagesignore
 /tools/
+/ruff.toml

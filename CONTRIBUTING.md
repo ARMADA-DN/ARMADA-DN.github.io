@@ -28,13 +28,17 @@ site.
 
    `.gitidentity` is gitignored and stays on your machine. Before your first
    commit, check that `git var GIT_AUTHOR_IDENT` shows your own name and email.
-3. Create a branch from `main` for the change.
+3. Enable the commit hooks: `git config core.hooksPath .githooks`. To change
+   the Python in `tools/`, install [uv](https://docs.astral.sh/uv/) as well;
+   see [Checking](README.md#checking).
+4. Create a branch from `main` for the change.
 
 ## Make the change
 
 1. Follow the guide for your change.
 2. Preview the site as described in [Preview locally](README.md#preview-locally).
 3. Run the checks in [Checking](README.md#checking) and fix what they report.
+   The same checks run on your pull request.
 
 Write commit messages as `<type>(<scope>): <subject>`, with the subject in the
 imperative: `content(blog): add the 2027 winter school post`. A commit made by

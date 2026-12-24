@@ -1,0 +1,9 @@
+# Ruff settings for the repository's Python tooling (tools/). The version is
+# pinned where ruff runs: .githooks/pre-commit and .github/workflows/lint.yml.
+line-length = 100
+target-version = "py310"
+
+[lint]
+# Pyflakes and pycodestyle errors, plus checks that catch real bugs (bugbear)
+# and outdated idioms (pyupgrade), and a stable import order.
+select = ["E", "W", "F", "B", "UP", "I"]
