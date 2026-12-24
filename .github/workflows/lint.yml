@@ -1,0 +1,26 @@
+# Runs the site's static checks and ruff on every pull request to main and on
+# every push to it. The ruff version matches .githooks/pre-commit; change both
+# together.
+name: Lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the site
+        run: python3 tools/lint.py
+      # pipx comes with the runner image, so no setup step is needed.
+      - name: Check the Python tooling with ruff
+        run: |
+          pipx run ruff==0.17.8 check tools/
+          pipx run ruff==0.17.8 format --check tools/
