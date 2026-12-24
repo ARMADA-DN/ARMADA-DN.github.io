@@ -1,6 +1,6 @@
-# Runs the site's static checks and ruff on every pull request to main and on
-# every push to it. The ruff version matches .githooks/pre-commit; change both
-# together.
+# Runs the site's static checks and the commit hooks on every pull request to
+# main and on every push to it. The hooks and their versions come from
+# .pre-commit-config.yaml, the same file a clone installs.
 name: Lint
 
 on:
@@ -20,7 +20,5 @@ jobs:
       - name: Check the site
         run: python3 tools/lint.py
       # pipx comes with the runner image, so no setup step is needed.
-      - name: Check the Python tooling with ruff
-        run: |
-          pipx run ruff==0.17.8 check tools/
-          pipx run ruff==0.17.8 format --check tools/
+      - name: Run the commit hooks on every file
+        run: pipx run pre-commit==4.7.0 run --all-files --show-diff-on-failure
