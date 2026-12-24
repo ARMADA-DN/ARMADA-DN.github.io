@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARMADA Blog: Towards Reliable Conversational Data Analytics</title>
+    <meta name="description" content="The limits of current tools and the five-property vision in ARMADA's EDBT 2025 paper on reliable conversational data analytics." />
+    <link rel="canonical" href="https://armada-dn.eu/blog/20261222-reliable-cda.html" />
+    <link rel="icon" type="image/png" href="/logos/armada-mark-512.png" />
+    <link rel="apple-touch-icon" href="/logos/armada-mark-180.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ARMADA Doctoral Network" />
+    <meta property="og:title" content="ARMADA Blog: Towards Reliable Conversational Data Analytics" />
+    <meta property="og:description" content="The limits of current tools and the five-property vision in ARMADA's EDBT 2025 paper on reliable conversational data analytics." />
+    <meta property="og:url" content="https://armada-dn.eu/blog/20261222-reliable-cda.html" />
+    <meta property="og:image" content="https://armada-dn.eu/logos/armada-share.jpg" />
+    <meta property="og:image:alt" content="The ARMADA logo, with the Horizon Europe funding statement and the EU flag" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous" />
+
+    <!-- Pure: reset and responsive grid -->
+    <link rel="stylesheet" href="/pure-min.css" />
+    <link rel="stylesheet" href="/grids-responsive-min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <!-- Hero Section with SVG Overlay and Catchy Colors -->
+      <div class="hero">
+        <div class="hero-content">
+          <h1><a href="/"><img src="/logos/armada-logo-w-h.png" alt="ARMADA" id="h-logo" /></a></h1>
+          <p class="sub-heading">Reliable Conversational Domain-specific <br /> Data Exploration and Analysis</p>
+        </div>
+      </div>
+      <svg class="bottom" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path d="M0,192L360,192L720,224L1080,64L1440,96L1440,320L1080,320L720,320L360,320L0,320Z"></path></svg>
+    </header>
+
+    <nav class="site-nav" aria-label="Primary">
+      <div class="container">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/candidates.html">Doctoral Candidates</a></li>
+          <li><a href="/blog/">Blog</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <div class="pure-g gutters">
+                <article class="main blog-post pure-u-1 pure-u-lg-2-3">
+                    <header class="blog-header">
+                        <p class="back-link"><a href="/blog/"><i class="fas fa-arrow-left"></i> All posts</a></p>
+                        <p class="post-meta"><time datetime="2026-12-22">December 22, 2026</time> · <span class="tag">Paper</span></p>
+                        <h1>Towards Reliable Conversational Data Analytics</h1>
+                        <p class="byline">By <a href="https://darelab.athenarc.gr/people/yifei/" target="_blank" rel="noopener noreferrer">Yifei Dong</a> and <a href="https://pure.au.dk/portal/en/persons/ankita.maity@cs.au.dk" target="_blank" rel="noopener noreferrer">Ankita Maity</a>, ARMADA doctoral candidates</p>
+                    </header>
+
+                    <p><a href="https://openproceedings.org/2025/conf/edbt/paper-160.pdf" target="_blank" rel="noopener noreferrer">Towards Reliable Conversational Data Analytics</a> is a vision paper presented at the 28th International Conference on Extending Database Technology (EDBT 2025). The paper's 15 authors ask how to build conversational data analytics (CDA) systems that produce timely, consistent, and verifiable answers, and that provide expert guidance when information is missing. The paper identifies five properties and discusses challenges at the intersection of data management and machine learning. It does not report an implemented end-to-end system or a benchmark result.</p>
+
+                    <p>Figure 1 shows one conversation about the Swiss workforce. The user asks for an overview. The system says it assumes the user is interested in employment or the labor market, offers two possible datasets (employment type distribution for employees older than 15, or the Swiss Labour Market Barometer) and asks which the user prefers. It reports a confidence of 87%. The user asks what the barometer is; the system defines it, gives a source, and reports confidence 90%. The user asks for an overview of the barometer; the system provides it with a source and confidence 93%. The user then asks for seasonality insights; the system reports a best-fit seasonal period of 6 (confidence 90%), says it is reporting only the last 10 years because earlier data is insufficient, and shows plots and a Python snippet (confidence 93%).</p>
+
+                    <figure><img src="/images/blog/20261222-reliable-cda/workforce.png" alt="A conversation about the Swiss workforce. The system offers employment type distribution or the Swiss Labour Market Barometer, gives a definition and source for the barometer, and then reports a seasonality analysis with confidence, the last 10 years of data, plots and Python code." /><figcaption>Figure 1 from the paper (CC BY-NC-ND 4.0). One conversation: the user starts with the Swiss workforce, the system offers employment type distribution or the Swiss Labour Market Barometer as candidate datasets, and later turns cover the barometer and seasonality. The labels on the right mark the properties each turn exercises.</figcaption></figure>
+
+                    <section>
+                        <h2>The limits of existing tools</h2>
+                        <p>An analytics pipeline may start with a natural language expression, which is sent to a large language model (LLM) that produces and executes SQL (structured query language) queries and switches back and forth between SQL and natural language. SQL is deterministic and efficient. LLMs offer an intuitive interface, but they rely on probabilistic generation and can produce answers that are merely statistically related to their training data rather than factually supported by it. The paper argues that relying on LLMs alone is not sufficient.</p>
+                        <p>Current conversational tools can process and generate language, but the paper argues they lack the five properties. It lists the limits property by property: current systems incur high training and inference costs, and approximate retrieval can lack quality guarantees; general-purpose models may need domain-specific fine-tuning, and keeping up with changing domains can require heavy training; models act as opaque next-token predictors; statistical generators may hallucinate and cannot explicitly verify their answers; and systems either wait for a prompt or generate predetermined prompts without knowledge of the user's preferences.</p>
+                        <p>The paper also discusses retrieval-augmented techniques (RAG). It describes them as prompt enhancements that provide contextual information for the model to extract, but do not change the fundamental generative nature of these architectures.</p>
+                    </section>
+
+                    <section>
+                        <h2>Five properties of reliable CDA</h2>
+                        <p>The paper identifies five properties. They should not be pursued in isolation; the paper considers their interplay.</p>
+                        <ol>
+                            <li><strong>Efficiency.</strong> Both producing an answer and assessing its reliability should be fast and energy-efficient. The paper treats efficiency as central to the other properties. At interactive speed, a system must navigate the trade-off between query execution time and answer quality: retrieval methods are often either fast without quality guarantees or slower with them. The paper calls for methods that offer both, and for approximate search to return an empty set when no answer meets the required relevance. It also calls for a system-level optimizer that can identify caching, batching and sharing of computation across the pipeline.</li>
+                            <li><strong>Grounding.</strong> Grounding connects the system to real-world knowledge, context and data in the user's domain. “Workforce” has to map to specific tables, definitions and time periods. The paper points to knowledge graphs (networks of entities and relationships), schemas (the definitions of tables and their columns), rules and policies, data-access interfaces (APIs) and user feedback. Grounding also means recognizing when an answer requires a specific computation: fitting a seasonal model is not the same as summarizing a dataset. When domain information changes, the system has to keep its understanding current; the paper argues that this cannot always be delegated to continuous retraining and fine-tuning.</li>
+                            <li><strong>Explainability.</strong> For every answer, the system should be able to explain how it was computed. That record is called provenance: the data sources, the query, and the code and APIs involved. The paper asks for explanations that are concise but contain all relevant information, and sets two stronger goals. Losslessness means the explanation faithfully represents the calculations and source data. Invertibility means the individual calculations can be recovered from the explanation. The paper also warns that when LLMs are used, the explanation itself can be hallucinated. That is why explainability is tied to provenance recorded by the pipeline.</li>
+                            <li><strong>Soundness.</strong> Soundness is the system's ability to produce and evaluate an answer by connecting it to relevant data sources. It should be able to judge whether an answer is correct with sufficiently high probability and provide evidence for that judgment. A confidence score produced by an LLM does not automatically reflect the true probability that the answer is right. The system also has to be able to refrain from producing an answer when it cannot produce one with sufficient certainty.</li>
+                            <li><strong>Guidance.</strong> Guidance is the ability to support users in pursuing their analytical goals by actively guiding them toward correct answers and insights. The system should ask clarifying questions, propose relevant data sources or alternative options, and adapt to the user's expertise. In the paper's example, the system asks whether the user wants employment data or the Swiss Labour Market Barometer before it proceeds.</li>
+                        </ol>
+                        <p>These properties are coupled. Grounding enables explainability. Explainability, through provenance, helps ensure soundness. Soundness informs guidance, and guidance can enhance grounding by eliciting user feedback. Efficiency sits at the center. The paper also states that combining sound components does not automatically produce a sound system. Reliability properties have to survive composition, and they need formal properties that make this checkable. That also calls for new metrics, because accuracy alone cannot capture trade-offs such as speed against answer quality.</p>
+                        <figure><img src="/images/blog/20261222-reliable-cda/properties.png" alt="Diagram of the five properties. Efficiency sits in the center, surrounded by grounding, explainability, soundness and guidance. Arrows show grounding enables explainability, explainability ensures soundness, soundness informs guidance, and guidance enhances grounding." /><figcaption>Figure 2 from the paper (CC BY-NC-ND 4.0). The paper presents the five properties as interwoven. Grounding enables explainability; explainability ensures soundness; soundness informs guidance; guidance enhances grounding. Efficiency sits at the center of the relationships.</figcaption></figure>
+                    </section>
+
+                    <section>
+                        <h2>A vision paper</h2>
+                        <p>The paper lists challenges in efficient search with quality guarantees, grounding to terminology and data values, lossless and invertible explanations, confidence quantification, control methods for generation, and planning for guidance.</p>
+                        <p>It calls for evaluation on real-world, multi-modal use cases in domains such as healthcare, education, e-commerce, and business intelligence, with domain experts and attention to user-interface considerations.</p>
+                    </section>
+
+                    <section>
+                        <h2>Conclusion</h2>
+                        <p>The paper argues that reliability is essential for the long-term adoption of CDA. It concludes that current systems relying almost completely on natural language processing cannot provide these properties, and that data management solutions will be central.</p>
+                    </section>
+
+                    <section id="citation">
+                        <h2>Citation</h2>
+                        <p>If you found this post useful or use the paper in your work, please cite it.</p>
+                        <pre><code>@inproceedings{amer-yahia2025towards,
+  title={Towards Reliable Conversational Data Analytics},
+  author={Amer-Yahia, Sihem and Bogojeska, Jasmina and Facchinetti, Roberta and Franceschi, Valeria and Gionis, Aristides and Hose, Katja and Koutrika, Georgia and Kouyos, Roger and Lissandrini, Matteo and Maniu, Silviu and Mirylenka, Katsiaryna and Mottin, Davide and Palpanas, Themis and Rigotti, Mattia and Velegrakis, Yannis},
+  booktitle={Proceedings of the 28th International Conference on Extending Database Technology (EDBT 2025)},
+  pages={962--969},
+  year={2025},
+  doi={10.48786/EDBT.2025.78}
+}</code></pre>
+                    </section>
+
+                    <section id="further-reading">
+                        <h2>Further Reading</h2>
+                        <p><a href="https://openproceedings.org/2025/conf/edbt/paper-160.pdf" target="_blank" rel="noopener noreferrer">Paper (PDF)</a>  ·  <a href="https://doi.org/10.48786/EDBT.2025.78" target="_blank" rel="noopener noreferrer">DOI record</a>  ·  <a href="/">ARMADA project</a></p>
+                    </section>
+
+                    <section id="generative-ai">
+                        <h2>Declaration on Generative AI</h2>
+                        <p>During the preparation of this blog, the author used DeepSeek-V4.1-Flash to assist with language editing. After using this tool, the authors review the content as needed and take full responsibility for the content of the blog.</p>
+                    </section>
+                </article>
+
+                <aside class="aside pure-u-1 pure-u-lg-1-3">
+                    <img src="/logos/armada-logo-c-v.png" alt="" class="logo" />
+
+                    <div class="follow">
+                        <p class="follow-label">Share this post</p>
+                        <a class="follow-link" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Farmada-dn.eu%2Fblog%2F20261222-reliable-cda.html" target="_blank" rel="noopener noreferrer">
+                            <span><i class="fab fa-linkedin"></i> LinkedIn</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <h3><i class="fas fa-file-alt"></i> Paper Information</h3>
+                    <p><strong>Authors:</strong> Sihem Amer-Yahia, Jasmina Bogojeska, Roberta Facchinetti, Valeria Franceschi, Aristides Gionis, Katja Hose, Georgia Koutrika, Roger Kouyos, Matteo Lissandrini, Silviu Maniu, Katsiaryna Mirylenka, Davide Mottin, Themis Palpanas, Mattia Rigotti and Yannis Velegrakis</p>
+                    <p><strong>Paper:</strong> <a href="https://openproceedings.org/2025/conf/edbt/paper-160.pdf" target="_blank" rel="noopener noreferrer">Towards Reliable Conversational Data Analytics</a></p>
+                    <p><strong>Conference:</strong> Proceedings of the 28th International Conference on Extending Database Technology (EDBT 2025), Barcelona, Spain</p>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="pure-g gutters">
+                <div class="funding pure-u-1 pure-u-md-2-3">
+                    <img class="eu-logo" src="/euflag.png" alt="EU Flag" />
+                    <p>
+                        <strong>Funded by the European Union.</strong>
+                        The ARMADA project has received funding from Horizon Europe Program for Research and Innovation under the action Horizon-MSCA Doctoral Networks, Grant Agreement No. <a href="https://cordis.europa.eu/project/id/101168951" target="_blank" rel="noopener noreferrer">101168951</a>,
+                        and from the Swiss State Secretariat for Education, Research and Innovation (SERI) under SBFI No. 24.00005.
+                    </p>
+                </div>
+                <div class="contact pure-u-1 pure-u-md-1-3">
+                    <p><a href="mailto:project.armada@ateneo.univr.it"><i class="fas fa-envelope"></i> project.armada@ateneo.univr.it</a></p>
+                    <p>
+                        <a href="https://www.linkedin.com/company/107306168/"><i class="fab fa-linkedin"></i> LinkedIn</a>
+                        <a href="https://github.com/ARMADA-DN/"><i class="fab fa-github"></i> GitHub</a>
+                    </p>
+                </div>
+            </div>
+            <p class="fineprint">
+                Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Commission. Neither the European Union nor the granting authority can be held responsible for them.
+                &copy; ARMADA Project | EU Research Initiative
+            </p>
+        </div>
+    </footer>
+  </body>
+</html>

@@ -26,6 +26,10 @@ These are binding. They override any general default behaviour.
    initiative.** Describe the command and let the user run it.
 9. **Ask instead of investigating, when asking is cheaper**, and be brief.
 10. **Follow the guides in `docs/`.** See "Project guides" below.
+11. **Commit only as the person you work for.** Use the identity in
+    `.gitidentity` (see `.gitidentity.example`). If it is missing, stop and ask
+    which name, email and signing key to use. Never take an identity from
+    `git log`, from another contributor, or from `git -c user.*`/`--author`.
 
 ## Other instruction files
 
