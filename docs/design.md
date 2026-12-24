@@ -160,7 +160,8 @@ Every page has the same frame:
 ```
 
 The nav sits between `<header>` and `<main>`, not inside the header: it is
-sticky, and a sticky element only sticks within its parent.
+sticky, and a sticky element only sticks within its parent. A blog post omits
+the nav and opens its article with a `.back-link` to `/#publications` instead.
 
 Layout uses Pure's grid: a `pure-g` holds units (`pure-u-*`) whose widths are
 fractions, with responsive ones applying from a breakpoint. Add `gutters` to the
@@ -205,7 +206,7 @@ once in `styles.css` and used wherever the pattern appears.
 
 | Component | Class | Used on |
 | - | - | - |
-| Site navigation | `.site-nav` | every page |
+| Site navigation | `.site-nav` | every page except blog posts |
 | Header and hero | `body > header`, `.hero` | every page |
 | Section | `.section` | call, candidates |
 | Entry | `.entry` | winter school, summer school |
@@ -213,11 +214,13 @@ once in `styles.css` and used wherever the pattern appears.
 | Card | `.card` | candidates |
 | Meta | `.meta` | candidates, call |
 | Stats | `.stats` | candidates |
-| Note | `.note` | candidates |
+| Note | `.note` | candidates, blog |
 | Tasks | `.tasks` | call |
 | Item list | `.item-list` | index, call, winter school, summer school |
 | Logo strip | `.logo-strip` | index |
 | Follow | `.follow` | index |
+| Button | `.button` | index |
+| Blog post | `.blog-header`, `.back-link`, `pre`, `code` | blog |
 | Footer | `body > footer` | every page |
 
 ### Site navigation: `.site-nav`
@@ -228,12 +231,14 @@ window. On a page with an aside, from 64em the rule stops where the main column
 ends, so the raised aside does not cross it. It scrolls up with the page and then sticks
 to the top of the viewport. The current page's link carries
 `aria-current="page"`, which underlines it in the accent; hover underlines in
-pacific blue. The link list is copied into every page, so adding a page to the
-nav means adding its link to all of them.
+pacific blue. The link list is copied into every page except a blog post, so adding a page
+to the nav means adding its link to all of them. An anchor target leaves 4rem
+above it, so the sticky nav does not cover the heading a link jumps to.
 
 Only the main sections are in the nav: Home and Doctoral Candidates. The call
 page and event pages are reached from links in the content, and keep the nav
-on their own pages.
+on their own pages. A blog post has no nav; its `.back-link` returns to the
+publication on the home page.
 
 ### Header and hero: `body > header`, `.hero`, `.hero-content`
 
@@ -285,7 +290,7 @@ On `index.html` for now; built to move to a page of its own unchanged. An
   <h3 class="pub-title"><a href="…pdf">Title</a></h3>
   <p class="pub-authors">Surname, I., Surname, I., …</p>
   <p class="pub-venue">Proceedings of …</p>
-  <p class="pub-abstract">One or two sentences.</p>
+  <p class="pub-abstract">A short paragraph.</p>
   <p class="pub-links"><a href="…pdf"><i class="fas fa-file-pdf"></i> PDF</a></p>
 </li>
 ```
@@ -297,6 +302,8 @@ On `index.html` for now; built to move to a page of its own unchanged. An
   italics.
 - `.pub-links`: one link per resource, each with an icon in pacific blue: PDF
   now, and DOI, BibTeX, slides or code as they exist. Only list what exists.
+  When the paper has a blog post, its `.button` ("Continue with the blog") comes
+  first in this row.
 
 ### Card: `.card`
 
@@ -375,6 +382,26 @@ aside: an uppercase `.follow-label`, then one `a.follow-link` per network, full 
 on paper like the cards, with the network's icon in pacific blue and an arrow in
 the accent. The footer
 repeats the same links in small; change both together.
+
+### Button: `.button`
+
+A link that asks the reader to act: the home page's "Continue with the blog" in
+a publication's `.pub-links`. A paper-coloured link with an accent border and
+text; hover fills it with the accent and turns the text white. Inline icons sit
+before the label. It is an `<a>`, not a `<button>`, because it navigates.
+
+### Blog post: `.blog-header`, `.back-link`, `pre`, `code`
+
+One page per post, in `blogs/`, using the main and aside layout and omitting the
+site nav. The `<article class="main">` opens with a `.blog-header`: a
+`.back-link` to `/#publications`, a `.pub-meta` date, the `h1` and a `.note`
+byline. The aside splits the paper into Authors, Paper and Conference, then adds
+a Project information block. Body headings are `h2` at `--step-2`, one step
+below the blog title; the article ends with Citation, Further Reading and the
+Declaration on Generative AI. Source code is a `pre` block on paper, with inline
+`code` in a small monospace tint. Figures, `alt` text and `figcaption` follow
+the site's pattern; a code listing takes its label as the `figcaption` of its
+figure.
 
 ### Footer: `body > footer`
 
