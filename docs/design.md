@@ -36,8 +36,10 @@ them. Every change goes in `styles.css`.
 
 Pure deliberately has no typography, so `styles.css` sets the base: a root
 size of 16px rising to 17, 18, 19 and 20px at 576, 768, 992 and 1200px,
-heading sizes, spacing (`--space`), lists, figures and `.container`. There is
-no dark mode: the site is designed for light only.
+heading sizes, spacing (`--space`), lists, figures and `.container`. A
+`figcaption`, on every page, is `--step--2` in `--dark-color2`, set off by a
+pacific blue rule on its left, so it does not read as body text. There is no
+dark mode: the site is designed for light only.
 
 ## Colour
 
@@ -160,8 +162,7 @@ Every page has the same frame:
 ```
 
 The nav sits between `<header>` and `<main>`, not inside the header: it is
-sticky, and a sticky element only sticks within its parent. A blog post omits
-the nav and opens its article with a `.back-link` to `/#publications` instead.
+sticky, and a sticky element only sticks within its parent.
 
 Layout uses Pure's grid: a `pure-g` holds units (`pure-u-*`) whose widths are
 fractions, with responsive ones applying from a breakpoint. Add `gutters` to the
@@ -170,7 +171,7 @@ fractions, with responsive ones applying from a breakpoint. Add `gutters` to the
 ```html
 <div class="pure-g gutters">
   <section class="main pure-u-1 pure-u-lg-2-3">…</section>
-  <section class="aside pure-u-1 pure-u-lg-1-3">…</section>
+  <aside class="aside pure-u-1 pure-u-lg-1-3">…</aside>
 </div>
 ```
 
@@ -206,7 +207,7 @@ once in `styles.css` and used wherever the pattern appears.
 
 | Component | Class | Used on |
 | - | - | - |
-| Site navigation | `.site-nav` | every page except blog posts |
+| Site navigation | `.site-nav` | every page |
 | Header and hero | `body > header`, `.hero` | every page |
 | Section | `.section` | call, candidates |
 | Entry | `.entry` | winter school, summer school |
@@ -214,13 +215,15 @@ once in `styles.css` and used wherever the pattern appears.
 | Card | `.card` | candidates |
 | Meta | `.meta` | candidates, call |
 | Stats | `.stats` | candidates |
-| Note | `.note` | candidates, blog |
+| Note | `.note` | candidates |
+| Byline | `.byline` | blog index, blog posts |
 | Tasks | `.tasks` | call |
 | Item list | `.item-list` | index, call, winter school, summer school |
 | Logo strip | `.logo-strip` | index |
 | Follow | `.follow` | index |
 | Button | `.button` | index |
-| Blog post | `.blog-header`, `.back-link`, `pre`, `code` | blog |
+| Post list | `.post-list`, `.post`, `.tag` | blog index |
+| Blog post | `.blog-post`, `.blog-header`, `.back-link` | blog posts |
 | Footer | `body > footer` | every page |
 
 ### Site navigation: `.site-nav`
@@ -231,22 +234,22 @@ window. On a page with an aside, from 64em the rule stops where the main column
 ends, so the raised aside does not cross it. It scrolls up with the page and then sticks
 to the top of the viewport. The current page's link carries
 `aria-current="page"`, which underlines it in the accent; hover underlines in
-pacific blue. The link list is copied into every page except a blog post, so adding a page
-to the nav means adding its link to all of them. An anchor target leaves 4rem
-above it, so the sticky nav does not cover the heading a link jumps to.
+pacific blue. The link list is copied into every page, so adding a page to the
+nav means adding its link to all of them. An anchor target leaves 4rem
+above it (`--nav-clearance`), so the sticky nav does not cover the heading a
+link jumps to.
 
-Only the main sections are in the nav: Home and Doctoral Candidates. The call
-page and event pages are reached from links in the content, and keep the nav
-on their own pages. A blog post has no nav; its `.back-link` returns to the
-publication on the home page.
+Only the main sections are in the nav: Home, Doctoral Candidates and Blog. The
+call page, event pages and blog posts are reached from links in the content,
+and keep the nav on their own pages; a blog post marks no link as current.
 
 ### Header and hero: `body > header`, `.hero`, `.hero-content`
 
 The header is the gradient image `logos/armada-bg-gradient.png` over
 `--dark-color2`, scrolling with the page: no `background-attachment: fixed`,
 which made the image stand still while the page moved. The hero holds the `h1`,
-the white logo (`#h-logo`) on most pages and the word "ARMADA" on `call.html`,
-and a `.sub-heading`, both in `--white-color`. The `svg.bottom` wave beneath it draws the transition into the
+the white logo (`#h-logo`) on every page, linking to the home page
+(`<a href="/">`), and a `.sub-heading` in `--white-color`. The `svg.bottom` wave beneath it draws the transition into the
 page background.
 
 ### Section: `.section`
@@ -290,12 +293,13 @@ On `index.html` for now; built to move to a page of its own unchanged. An
   <h3 class="pub-title"><a href="…pdf">Title</a></h3>
   <p class="pub-authors">Surname, I., Surname, I., …</p>
   <p class="pub-venue">Proceedings of …</p>
-  <p class="pub-abstract">A short paragraph.</p>
+  <p class="pub-abstract">One or two sentences.</p>
   <p class="pub-links"><a href="…pdf"><i class="fas fa-file-pdf"></i> PDF</a></p>
 </li>
 ```
 
 - `.pub-meta`: year (in the accent) and venue acronym, as an uppercase label.
+  A post's `.post-meta` shares its rules.
 - `.pub-title`: the title, linking to the paper. Indigo, underlined only on
   hover.
 - `.pub-authors` and `.pub-venue`: `--step--1` in `--dark-color2`, the venue in
@@ -370,6 +374,20 @@ The side column, a third as wide as the main text, so it runs a step smaller:
 between items and before each heading. The follow links inside it stay at
 `--step-0`.
 
+Every aside is an `<aside>` and follows one pattern, so the pages differ in
+content, not in shape:
+
+1. The logo, decorative, so with an empty `alt` and no size in the markup:
+   `<img src="/logos/armada-logo-c-v.png" alt="" class="logo" />`.
+2. Optionally a `.follow` block: Follow ARMADA on the home page, Share this
+   post on a blog post.
+3. Blocks, each an `h3` with an icon and a title in title case without a
+   trailing colon, separated by `<hr />` when there is more than one.
+4. Facts as `<p><strong>Label:</strong> value</p>` (dates, location, authors,
+   venue); people and items as an `ul.item-list`, each name in `<strong>`.
+
+The call page's aside keeps its published wording, as `voice.md` says.
+
 ### Logo strip: `.logo-strip`
 
 A wrapping row of partner logos on `index.html`, from `logos/`, each at most
@@ -381,27 +399,46 @@ The project's LinkedIn and GitHub, prominent at the top of the home page's
 aside: an uppercase `.follow-label`, then one `a.follow-link` per network, full width,
 on paper like the cards, with the network's icon in pacific blue and an arrow in
 the accent. The footer
-repeats the same links in small; change both together.
+repeats the same links in small; change both together. A blog post uses the
+same block at the top of its aside, labelled "Share this post", with one
+LinkedIn share link (`https://www.linkedin.com/sharing/share-offsite/?url=`
+and the post's encoded URL).
 
 ### Button: `.button`
 
 A link that asks the reader to act: the home page's "Continue with the blog" in
 a publication's `.pub-links`. A paper-coloured link with an accent border and
 text; hover fills it with the accent and turns the text white. Inline icons sit
-before the label. It is an `<a>`, not a `<button>`, because it navigates.
+before the label. A variant is a modifier class that overrides
+`--button-color` (border, text, hover fill), `--button-paper` (resting fill) or
+`--button-padding`, rather than a copy of the rule. It is an `<a>`, not a `<button>`, because it navigates.
 
-### Blog post: `.blog-header`, `.back-link`, `pre`, `code`
+### Post list: `.post-list`, `.post`, `.tag`
 
-One page per post, in `blogs/`, using the main and aside layout and omitting the
-site nav. The `<article class="main">` opens with a `.blog-header`: a
-`.back-link` to `/#publications`, a `.pub-meta` date, the `h1` and a `.note`
-byline. The aside splits the paper into Authors, Paper and Conference, then adds
-a Project information block. Body headings are `h2` at `--step-2`, one step
-below the blog title; the article ends with Citation, Further Reading and the
-Declaration on Generative AI. Source code is a `pre` block on paper, with inline
-`code` in a small monospace tint. Figures, `alt` text and `figcaption` follow
-the site's pattern; a code listing takes its label as the `figcaption` of its
-figure.
+The blog index, `blog/index.html`: an `ol.post-list`, newest first, each
+`li.post` a paper card built like a publication (`.pub`), with the same rules.
+A `.post` holds a `.post-meta` line (the date in a `<time>`, then the tag), the
+`h2.post-title` linking to the post, a one-sentence `.post-summary` and a
+`.byline`. `.tag` is in the accent, like `.pub-year`. The aside explains
+the tags.
+
+### Blog post: `.blog-post`, `.blog-header`, `.back-link`
+
+One page per post, in `blog/`, using the main and aside layout. The `<article
+class="main blog-post">` opens with a `.blog-header`: a `.back-link` to the
+blog index, a `.post-meta` line with the date and tag, the `h1` and a
+`.byline`, and is set off from the body by a rule. The `.byline` says who wrote
+the post and nothing else: "By" and the authors, linked, with their role where
+it helps ("ARMADA doctoral candidates"), then "· Edited by" and the editor if
+there is one; it is `--step--1` in `--dark-color2`,
+the names in weight 600. The aside follows the aside pattern above, with a share block. Body
+headings are `h2` at `--step-1`, well below the title, so a long post reads as
+one article rather than a stack of pages; a Paper post ends with Citation and
+Further Reading, and any post made with a generative model ends with the
+Declaration on Generative AI. Every rule below is scoped
+to `.blog-post`. Source code is a `pre` block on paper at `--step--2`, and
+inline `code` in a sentence a small monospace tint. A code listing takes its label as the
+`figcaption` of its figure.
 
 ### Footer: `body > footer`
 

@@ -158,7 +158,7 @@ def main() -> int:
 
     report: dict[str, list[str]] = {}
     titles: dict[str, str] = {}
-    pages = sorted(ROOT.glob("*.html")) + sorted(ROOT.glob("blogs/*.html"))
+    pages = sorted(ROOT.glob("*.html")) + sorted(ROOT.glob("blog/*.html"))
     for page in pages:
         report[str(page.relative_to(ROOT))] = _check_page(page, known_classes, titles)
     report["styles.css"] = _check_css(css)

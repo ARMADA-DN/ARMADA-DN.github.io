@@ -47,6 +47,10 @@
 
     /* Vertical rhythm: the space after a block of text */
     --space: 1.5rem;
+
+    /* Room an anchor target leaves above itself, so the sticky nav (about
+       3rem tall) does not cover it */
+    --nav-clearance: 4rem;
   }
 
   /* Base: Pure brings only a reset (normalize.css), so type, spacing
@@ -136,10 +140,14 @@
     padding: 0;
   }
 
+  /* A caption is set apart from body text by size, colour and a rule. */
   figcaption {
-    padding: calc(var(--space) / 3) 0;
+    margin: 0.5rem 0;
+    padding: 0 0 0 0.75rem;
+    border-left: 2px solid var(--primary-color-light);
     color: var(--dark-color2);
-    font-size: var(--step--1);
+    font-size: var(--step--2);
+    line-height: 1.5;
   }
 
   kbd {
@@ -685,14 +693,16 @@ body > footer a {
     margin: 0 0 1.25rem;
 }
 
-/* Publications: a list, newest first, each publication a paper card.
-   Built as a list so it can move to a page of its own unchanged. */
-.pub-list {
+/* Publications and blog posts: a list, newest first, each item a paper
+   card. Built as a list so it can move to a page of its own unchanged. */
+.pub-list,
+.post-list {
     margin: 0;
     padding: 0;
 }
 
-.pub {
+.pub,
+.post {
     margin: 0 0 1rem;
     padding: 1.25rem 1.5rem;
     list-style: none;
@@ -702,11 +712,13 @@ body > footer a {
     box-shadow: var(--shadow-paper);
 }
 
-.pub p {
+.pub p,
+.post p {
     margin: 0 0 0.5rem;
 }
 
-.pub-meta {
+.pub-meta,
+.post-meta {
     color: var(--dark-color2);
     font-size: var(--step--2);
     font-weight: 700;
@@ -714,22 +726,26 @@ body > footer a {
     text-transform: uppercase;
 }
 
-.pub-year {
+.pub-year,
+.tag {
     color: var(--accent-color);
 }
 
-.pub-title {
+.pub-title,
+.post-title {
     margin: 0.25rem 0 0.6rem;
     font-size: var(--step-1);
     line-height: 1.25;
 }
 
-.pub-title a {
+.pub-title a,
+.post-title a {
     color: var(--primary-color);
     text-decoration: none;
 }
 
-.pub-title a:hover {
+.pub-title a:hover,
+.post-title a:hover {
     text-decoration: underline;
     text-decoration-color: var(--primary-color-light);
 }
@@ -764,7 +780,7 @@ body > main .pub-links a:not(.button) {
     white-space: nowrap;
 }
 
-.pub-links i {
+.pub-links a:not(.button) i {
     margin-right: 0.3em;
     color: var(--primary-color-light);
 }
@@ -925,7 +941,6 @@ body > main a.card {
 
 /* Blog post: its header, back link and code listings. */
 .back-link {
-    margin-bottom: 0.75rem;
     font-size: var(--step--1);
     font-weight: 600;
 }
@@ -935,11 +950,23 @@ body > main a.card {
     color: var(--primary-color-light);
 }
 
+/* The post's header is set off from its body by a rule. */
 .blog-header {
     margin-bottom: var(--space);
+    padding-bottom: var(--space);
+    border-bottom: var(--rule);
 }
 
-.blog-header .pub-meta {
+/* Scoped to the header so they outrank .main's paragraph margin. */
+.blog-header .back-link {
+    margin-bottom: 0.75rem;
+}
+
+.blog-header .byline {
+    margin-bottom: 0;
+}
+
+.blog-header .post-meta {
     margin-bottom: 0.5rem;
 }
 
@@ -948,20 +975,33 @@ body > main a.card {
     margin-bottom: 0.5rem;
 }
 
-.blog-header .note {
-    margin-bottom: 0.25rem;
+/* Byline: who wrote a post, under its title and in the blog index. */
+.byline {
+    color: var(--dark-color2);
+    font-size: var(--step--1);
 }
 
-/* A link that asks the reader to act. */
+.byline a {
+    font-weight: 600;
+}
+
+/* A link that asks the reader to act. A variant is a modifier class
+   (body > main a.button.<name>) that overrides --button-color (border,
+   text, and the fill on hover), --button-paper (the resting fill) or
+   --button-padding. */
 body > main a.button {
+    --button-color: var(--accent-color);
+    --button-paper: var(--paper-color);
+    --button-padding: 0.55rem 0.9rem;
+
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.55rem 0.9rem;
-    border: 1px solid var(--accent-color);
+    padding: var(--button-padding);
+    border: 1px solid var(--button-color);
     border-radius: var(--radius);
-    background-color: var(--paper-color);
-    color: var(--accent-color);
+    background-color: var(--button-paper);
+    color: var(--button-color);
     font-size: var(--step--1);
     font-weight: 700;
     text-decoration: none;
@@ -969,7 +1009,7 @@ body > main a.button {
 }
 
 body > main a.button:hover {
-    background-color: var(--accent-color);
+    background-color: var(--button-color);
     color: var(--white-color);
     text-decoration: none;
 }
@@ -979,44 +1019,35 @@ body > main a.button:focus-visible {
     outline-offset: 2px;
 }
 
-/* Code: a paper block for source, and inline code as a small tint. */
-code {
+/* Blog post: section headings well below the title. */
+.blog-post h2 {
+    font-size: var(--step-1);
+}
+
+/* Code in a blog post: source as a block on paper, inline code as a small
+   tint. */
+.blog-post code {
     font-family: "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo", monospace;
 }
 
-pre {
+.blog-post pre {
     overflow-x: auto;
     padding: 1rem 1.25rem;
     border: var(--rule);
     border-radius: var(--radius);
     background-color: var(--paper-color);
     box-shadow: var(--shadow-paper);
-    color: var(--text-color);
-    font-size: var(--step--1);
+    font-size: var(--step--2);
     line-height: 1.5;
 }
 
-pre code {
-    white-space: pre;
-}
-
-figure > pre {
-    margin-bottom: 0;
-}
-
-:not(pre) > code {
+.blog-post :not(pre) > code {
     padding: 0.1em 0.3em;
     border-radius: var(--radius);
     background-color: var(--secondary-color);
-    font-size: 0.9em;
+    font-size: 0.85em;
 }
 
-/* Leave room for the sticky nav when a link jumps to an anchor. */
 [id] {
-    scroll-margin-top: 4rem;
-}
-
-/* Blog post: section headings sit one step below the blog title. */
-article.main h2 {
-    font-size: var(--step-2);
+    scroll-margin-top: var(--nav-clearance);
 }

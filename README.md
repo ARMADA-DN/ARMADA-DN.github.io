@@ -60,7 +60,7 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 | Path | Kind | What |
 | - | - | - |
 | `index.html`, `candidates.html`, `call.html`, `2026-univr-winterschool.html`, `2026-cnrs-summerschool.html` | site | Pages |
-| `blogs/` | site | Blog pages |
+| `blog/` | site | The blog: its index and one page per post |
 | `styles.css` | site | The site's own styles |
 | `pure-min.css`, `grids-responsive-min.css` | site | Pure 3.1.0, vendored, replaced, never edited |
 | `logos/`, `images/`, `armada-logo.png`, `euflag.png` | site | Images |
@@ -68,6 +68,7 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 | `CNAME`, `LICENSE` | site | Domain record, licence |
 | `README.md` | doc | This file |
 | `AGENTS.md` | doc | Rules for coding agents |
+| `CONTRIBUTING.md` | doc | How to propose a change |
 | `docs/` | doc | Voice, design and content guides |
 | `.github/` | doc | Pages workflow and stage script |
 | `.githooks/` | doc | Commit hooks |
