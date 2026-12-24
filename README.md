@@ -100,6 +100,5 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 | `.pre-commit-config.yaml` | doc | Commit hooks, also run by CI |
 | `ruff.toml` | doc | Ruff settings for `tools/` |
 | `.gitignore` | doc | Git ignore list |
-| `.gitidentity.example` | doc | Commit identity template |
 | `.pagesignore` | doc | What the deploy leaves out |
 | `tools/` | doc | The static checks and the hook scripts |

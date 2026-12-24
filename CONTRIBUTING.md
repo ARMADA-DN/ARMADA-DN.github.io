@@ -18,16 +18,26 @@ site.
    the site work on branches of this repository, so maintainers can review and
    adjust a pull request directly. If you cannot push a branch to it, ask the
    site admins for write access rather than forking.
-2. Set your own commit identity for this clone. Copy the template, fill in your
-   name and the email of your GitHub account, and point git at it:
+2. Set your own commit identity for this clone, with the email of your GitHub
+   account:
 
    ```sh
-   cp .gitidentity.example .gitidentity
-   git config --local include.path ../.gitidentity
+   git config --local user.name "<your name>"
+   git config --local user.email <your-email>
    ```
 
-   `.gitidentity` is gitignored and stays on your machine. Before your first
+   If you sign your commits, also set your key and turn signing on:
+
+   ```sh
+   git config --local user.signingkey <key-id>
+   git config --local commit.gpgsign true
+   ```
+
+   These settings stay in this clone and are never committed. Before your first
    commit, check that `git var GIT_AUTHOR_IDENT` shows your own name and email.
+   A clone set up with the old `.gitidentity` file: run the commands above with
+   its values, then `git config --local --unset include.path` and delete the
+   file.
 3. Install [uv](https://docs.astral.sh/uv/), then the commit hooks:
    `uvx pre-commit install`. A clone that used the old `.githooks/` needs
    `git config --local --unset core.hooksPath` first. See

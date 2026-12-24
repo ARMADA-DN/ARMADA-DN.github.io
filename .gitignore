@@ -1,6 +1,3 @@
-# Per-person commit identity; see .gitidentity.example
-.gitidentity
-
 # Local agent configuration and scratch space
 CLAUDE.md
 .claude/
