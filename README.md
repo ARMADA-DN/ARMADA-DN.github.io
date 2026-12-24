@@ -30,10 +30,36 @@ metadata, classes the stylesheet or the design guide knows, hex values only in
 `:root`, and that every path in the root is in the asset table below. A
 non-zero exit lists what to fix.
 
+The commit hooks in `.pre-commit-config.yaml` run on every commit: they refuse
+a machine-local absolute path, check the commit message format, and run
+[ruff](https://docs.astral.sh/ruff/), set up in `ruff.toml`, on `tools/`.
+Install [uv](https://docs.astral.sh/uv/), then install the hooks once per
+clone:
+
+```sh
+uvx pre-commit install
+```
+
+A clone set up before the hooks moved to pre-commit points git at the old
+`.githooks/` directory, which no longer exists, and `pre-commit install`
+refuses to run until that setting is gone. Remove it first, then install:
+
+```sh
+git config --local --unset core.hooksPath
+uvx pre-commit install
+```
+
+To check a clone, `git config --get core.hooksPath` should print nothing, and
+`.git/hooks/pre-commit` and `.git/hooks/commit-msg` should both exist.
+
+`.github/workflows/lint.yml` runs `tools/lint.py` and the same hooks on every
+pull request to `main`.
+
 ## Deployment
 
-Every push to `main` runs `.github/workflows/pages.yml`, which stages the site
-with `.github/pages-stage.sh`: everything is copied into `_site/` except what
+Every push to `main` runs `.github/workflows/pages.yml`, which runs
+`tools/lint.py`, stops if it fails, and otherwise stages the site with
+`.github/pages-stage.sh`: everything is copied into `_site/` except what
 `.pagesignore` lists, and the deploy fails if a `doc` asset below would be
 published anyway. A push to `main` is a deployment.
 
@@ -70,9 +96,9 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 | `AGENTS.md` | doc | Rules for coding agents |
 | `CONTRIBUTING.md` | doc | How to propose a change |
 | `docs/` | doc | Voice, design and content guides |
-| `.github/` | doc | Pages workflow and stage script |
-| `.githooks/` | doc | Commit hooks |
+| `.github/` | doc | Deploy and lint workflows, stage script |
+| `.pre-commit-config.yaml` | doc | Commit hooks, also run by CI |
+| `ruff.toml` | doc | Ruff settings for `tools/` |
 | `.gitignore` | doc | Git ignore list |
-| `.gitidentity.example` | doc | Commit identity template |
 | `.pagesignore` | doc | What the deploy leaves out |
-| `tools/` | doc | The static checks |
+| `tools/` | doc | The static checks and the hook scripts |
