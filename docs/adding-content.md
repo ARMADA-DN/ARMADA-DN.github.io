@@ -8,8 +8,10 @@ copy should read, in [voice.md](voice.md).
 
 The pages today: `index.html` (home), `candidates.html` (the doctoral
 candidates), `call.html` (the 2025 call for candidates, now closed),
-`2026-univr-winterschool.html` (the 2026 winter school in Verona) and
-`2026-cnrs-summerschool.html` (the 2026 summer school in Cargèse).
+`2026-univr-winterschool.html` (the 2026 winter school in Verona),
+`2026-cnrs-summerschool.html` (the 2026 summer school in Cargèse),
+`blogs/datakernelbench.html` (the DataKernelBench blog post) and
+`blogs/reliable-cda.html` (the vision paper blog post).
 
 1. **Copy the page closest to the new one.** `call.html` or
    `2026-univr-winterschool.html` for a text page with a side column,
@@ -137,11 +139,42 @@ each part, as described in [design.md](design.md#publications-pub-list-pub):
 - `.pub-title`: the title, linking to the paper's PDF or, without one, its DOI.
 - `.pub-authors`: every author, in the form "Surname, I.", in the paper's order.
 - `.pub-venue`: the full venue name as the publisher gives it.
-- `.pub-abstract`: one or two sentences.
+- `.pub-abstract`: a short paragraph.
 - `.pub-links`: one link per resource that exists.
+
+When the paper has a blog post, add a `.button` labelled "Continue with the
+blog" as the first item in `.pub-links`, linking to `/blogs/<slug>.html`; keep
+the paper's own resources in `.pub-links`.
 
 When there are more than a handful, the list moves to a page of its own; ask
 before doing that.
+
+## Adding a blog post
+
+Blog posts live in `blogs/<slug>.html`, one file per post. Copy
+`blogs/datakernelbench.html`.
+
+1. **Use the head metadata and frame** from "Adding a page", except that a blog
+   post omits the site nav and opens its article with a `.back-link` to
+   `/#publications`. The title starts "ARMADA Blog: …" and the canonical URL is
+   `https://armada-dn.eu/blogs/<slug>.html`.
+2. **Set the layout** as an `<article class="main pure-u-1 pure-u-lg-2-3">` with
+   an `<aside class="aside pure-u-1 pure-u-lg-1-3">`. The aside splits the paper
+   into Authors, Paper and Conference, then adds a Project information block.
+3. **Start the article** with `<header class="blog-header">`: the `.back-link`,
+   the date in `.pub-meta`, the `h1` title and the author byline.
+4. **Keep the article's own headings** as `h2`, and end with sections for
+   Citation, Further Reading and the Declaration on Generative AI. The authors
+   are in the aside; do not repeat their bio at the end. Further Reading links
+   the project page, code and paper.
+5. **Use figures and code** as the site does elsewhere: `<figure>` with `alt`
+   text and a `<figcaption>` for every figure; write the caption so it makes
+   sense without the paper. `<pre><code>` holds source code, labelled with a
+   `<figcaption>` inside a `<figure>`. Put a blog's figures in `images/<blog>/`,
+   named with the year first; photos follow the JPEG rules in "Adding a photo".
+6. **Link it from its publication** on `index.html`, as described under
+   "Adding a publication". The back link returns to `/#publications`. Blog posts
+   are linked from their publication's panel; no separate blog list page is used.
 
 ## Adding a partner logo
 

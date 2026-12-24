@@ -111,7 +111,7 @@ def _check_page(path: Path, known_classes: set[str], titles: dict[str, str]) -> 
         errors.append(f"head: title {title!r} does not start with ARMADA")
     if title in titles:
         errors.append(f"head: title {title!r} is also the title of {titles[title]}")
-    titles[title] = path.name
+    titles[title] = str(path.relative_to(ROOT))
 
     for name in sorted(page.classes):
         if not EXTERNAL_CLASS.match(name) and name not in known_classes:
@@ -158,8 +158,9 @@ def main() -> int:
 
     report: dict[str, list[str]] = {}
     titles: dict[str, str] = {}
-    for page in sorted(ROOT.glob("*.html")):
-        report[page.name] = _check_page(page, known_classes, titles)
+    pages = sorted(ROOT.glob("*.html")) + sorted(ROOT.glob("blogs/*.html"))
+    for page in pages:
+        report[str(page.relative_to(ROOT))] = _check_page(page, known_classes, titles)
     report["styles.css"] = _check_css(css)
     report["README.md"] = _check_asset_table()
 
