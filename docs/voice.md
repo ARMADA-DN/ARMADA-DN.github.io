@@ -40,7 +40,8 @@ sounding impressive.
   check that an answer can be traced back to the data" beats "we ensure
   trustworthy AI".
 - **Energetic, not breathless.** Short sentences, active verbs, the present
-  tense where it is true. No exclamation marks.
+  tense where it is true. No exclamation marks, except in a signed blog post
+  where the author chooses one, as the 2026 year in review does.
 - **Plain about impact.** Say who benefits and how: medicine, education,
   business intelligence, EU policy on AI.
 
