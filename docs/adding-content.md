@@ -161,9 +161,9 @@ before doing that.
 ## Adding a blog post
 
 A post is `blog/<YYYYMMDD>-<slug>.html`, dated with its publication day, the
-slug lowercase with hyphens: `blog/20261224-datakernelbench.html`. Its figures
+slug lowercase with hyphens: `blog/20261211-datakernelbench.html`. Its figures
 go in `images/blog/<YYYYMMDD>-<slug>/`, named for what they show (`join.png`),
-following "Adding an image". Copy `blog/20261224-datakernelbench.html` for a
+following "Adding an image". Copy `blog/20261211-datakernelbench.html` for a
 Paper post, `blog/20261224-year-in-review.html` for any other.
 
 1. **Use the head metadata and frame** from "Adding a page", with the site nav
