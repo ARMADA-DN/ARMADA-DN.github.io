@@ -28,9 +28,10 @@ site.
 
    `.gitidentity` is gitignored and stays on your machine. Before your first
    commit, check that `git var GIT_AUTHOR_IDENT` shows your own name and email.
-3. Enable the commit hooks: `git config core.hooksPath .githooks`. To change
-   the Python in `tools/`, install [uv](https://docs.astral.sh/uv/) as well;
-   see [Checking](README.md#checking).
+3. Install [uv](https://docs.astral.sh/uv/), then the commit hooks:
+   `uvx pre-commit install`. A clone that used the old `.githooks/` needs
+   `git config --local --unset core.hooksPath` first. See
+   [Checking](README.md#checking).
 4. Create a branch from `main` for the change.
 
 ## Make the change

@@ -1,0 +1,32 @@
+# Commit hooks, run by pre-commit (https://pre-commit.com). Install them once
+# per clone; this installs the commit-msg hook as well:
+#
+#     uvx pre-commit install
+#
+# CI runs the same file: .github/workflows/lint.yml. Bump the pinned versions
+# with `uvx pre-commit autoupdate`.
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+      - id: ruff-format
+        # This hook also formats Markdown; the guides are written by hand.
+        types_or: [python, pyi]
+
+  - repo: local
+    hooks:
+      - id: no-local-paths
+        name: no machine-local absolute paths
+        entry: tools/hooks/no-local-paths
+        language: script
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+      - id: commit-msg
+        name: commit message format
+        entry: tools/hooks/commit-msg
+        language: script
+        stages: [commit-msg]

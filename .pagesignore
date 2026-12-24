@@ -5,7 +5,7 @@
 # stage script fails the deploy when one would be published anyway.
 /.git/
 /.github/
-/.githooks/
+/.pre-commit-config.yaml
 /.agent-defs/
 /.temp/
 /_site/

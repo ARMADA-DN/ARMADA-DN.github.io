@@ -30,19 +30,30 @@ metadata, classes the stylesheet or the design guide knows, hex values only in
 `:root`, and that every path in the root is in the asset table below. A
 non-zero exit lists what to fix.
 
-`.github/workflows/lint.yml` runs the same check on every pull request to
-`main`, together with [ruff](https://docs.astral.sh/ruff/) on `tools/`, set up
-in `ruff.toml`.
-
-Enable the commit hooks once per clone:
+The commit hooks in `.pre-commit-config.yaml` run on every commit: they refuse
+a machine-local absolute path, check the commit message format, and run
+[ruff](https://docs.astral.sh/ruff/), set up in `ruff.toml`, on `tools/`.
+Install [uv](https://docs.astral.sh/uv/), then install the hooks once per
+clone:
 
 ```sh
-git config core.hooksPath .githooks
+uvx pre-commit install
 ```
 
-They refuse a commit that adds a machine-local absolute path, and run ruff on a
-commit that changes Python, at the version CI pins. Ruff runs through `uvx`, so
-install [uv](https://docs.astral.sh/uv/) before changing anything in `tools/`.
+A clone set up before the hooks moved to pre-commit points git at the old
+`.githooks/` directory, which no longer exists, and `pre-commit install`
+refuses to run until that setting is gone. Remove it first, then install:
+
+```sh
+git config --local --unset core.hooksPath
+uvx pre-commit install
+```
+
+To check a clone, `git config --get core.hooksPath` should print nothing, and
+`.git/hooks/pre-commit` and `.git/hooks/commit-msg` should both exist.
+
+`.github/workflows/lint.yml` runs `tools/lint.py` and the same hooks on every
+pull request to `main`.
 
 ## Deployment
 
@@ -86,9 +97,9 @@ is a `doc` asset that describes it. Each `doc` row must be matched in
 | `CONTRIBUTING.md` | doc | How to propose a change |
 | `docs/` | doc | Voice, design and content guides |
 | `.github/` | doc | Deploy and lint workflows, stage script |
-| `.githooks/` | doc | Commit hooks |
+| `.pre-commit-config.yaml` | doc | Commit hooks, also run by CI |
 | `ruff.toml` | doc | Ruff settings for `tools/` |
 | `.gitignore` | doc | Git ignore list |
 | `.gitidentity.example` | doc | Commit identity template |
 | `.pagesignore` | doc | What the deploy leaves out |
-| `tools/` | doc | The static checks |
+| `tools/` | doc | The static checks and the hook scripts |
