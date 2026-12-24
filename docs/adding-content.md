@@ -24,8 +24,8 @@ candidates), `call.html` (the 2025 call for candidates, now closed),
    [design.md](design.md#layout). Change only the hero's `.sub-heading` and the
    contents of `<main>`.
 4. **Decide whether it goes in the nav.** Only main sections do (Home, Doctoral
-   Candidates, Blog). A call or an event page stays out of it and is linked from the
-   content instead, but still carries the nav itself. An event page gets an
+   Candidates, Blog). A call or an event page stays out of it and is linked from
+   the content instead, but still carries the nav itself. An event page gets an
    entry in the home page's Events list, linked from both its title and its
    "Learn more". For a page that goes in,
    add its `<li>` to the nav on every page, with `aria-current="page"` on the
@@ -82,7 +82,8 @@ white because some link previews show a transparent background as black.
 
 ## Adding an image
 
-Images go in `images/`, named with the year first (`2026-<name>.<ext>`), 1600
+Images go in `images/`, named with the year first (`2026-<name>.<ext>`), except
+a blog post's, which have a folder of their own (see "Adding a blog post"); 1600
 to 2000 pixels wide and under 1 MB: twice the main column, so they stay sharp
 on high-density screens. Photos are JPEG; diagrams, charts and screenshots are
 PNG, which keeps lines and text crisp, and may be narrower: at least 900
@@ -178,9 +179,8 @@ Paper post, `blog/20261224-year-in-review.html` for any other.
    another post adds what helps its reader, such as the events it covers.
 3. **Start the article** with `<header class="blog-header">`: the `.back-link`
    to `/blog/` ("All posts"), the `.post-meta` line, the `h1` title and the
-   `.byline`: "By" and the authors, and "· Edited by" and the editor if there
-   is one; nothing else. The `.post-meta` line is the date in a `<time datetime>`, then
-   one tag in `<span class="tag">`: Event, Paper, Dissemination or Opinion.
+   `.byline`, as described in [design.md](design.md#blog-post-blog-post-blog-header-back-link).
+   The tag is one of Event, Paper, Dissemination or Opinion.
 4. **Keep the article's own headings** as `h2`. A Paper post ends with
    sections for Citation and Further Reading; the authors are in the aside, so
    do not repeat their bio at the end, and Further Reading links the project
@@ -188,9 +188,9 @@ Paper post, `blog/20261224-year-in-review.html` for any other.
    publication, and so is any notebook opened from GitHub (Colab's
    `/github/ARMADA-DN/…` URLs). Links to material hosted elsewhere (a project
    site, slides, a dataset) are fine as long as the post also links that
-   repository, which outlives them. Any post written or edited with a generative model ends
-   with a Declaration on Generative AI (`section#generative-ai`) naming the
-   model and what it was used for.
+   repository, which outlives them. Any post written or edited with a
+   generative model ends with a Declaration on Generative AI
+   (`section#generative-ai`) naming the model and what it was used for.
 5. **Use figures and code** as the site does elsewhere: `<figure>` with `alt`
    text and a `<figcaption>` for every figure; write the caption so it makes
    sense without the paper. `<pre><code>` holds source code, labelled with a

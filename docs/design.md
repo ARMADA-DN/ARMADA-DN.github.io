@@ -249,8 +249,8 @@ The header is the gradient image `logos/armada-bg-gradient.png` over
 `--dark-color2`, scrolling with the page: no `background-attachment: fixed`,
 which made the image stand still while the page moved. The hero holds the `h1`,
 the white logo (`#h-logo`) on every page, linking to the home page
-(`<a href="/">`), and a `.sub-heading` in `--white-color`. The `svg.bottom` wave beneath it draws the transition into the
-page background.
+(`<a href="/">`), and a `.sub-heading` in `--white-color`. The `svg.bottom`
+wave beneath it draws the transition into the page background.
 
 ### Section: `.section`
 
@@ -411,7 +411,8 @@ a publication's `.pub-links`. A paper-coloured link with an accent border and
 text; hover fills it with the accent and turns the text white. Inline icons sit
 before the label. A variant is a modifier class that overrides
 `--button-color` (border, text, hover fill), `--button-paper` (resting fill) or
-`--button-padding`, rather than a copy of the rule. It is an `<a>`, not a `<button>`, because it navigates.
+`--button-padding`, rather than a copy of the rule. It is an `<a>`, not a
+`<button>`, because it navigates.
 
 ### Post list: `.post-list`, `.post`, `.tag`
 
@@ -427,18 +428,20 @@ the tags.
 One page per post, in `blog/`, using the main and aside layout. The `<article
 class="main blog-post">` opens with a `.blog-header`: a `.back-link` to the
 blog index, a `.post-meta` line with the date and tag, the `h1` and a
-`.byline`, and is set off from the body by a rule. The `.byline` says who wrote
-the post and nothing else: "By" and the authors, linked, with their role where
-it helps ("ARMADA doctoral candidates"), then "· Edited by" and the editor if
-there is one; it is `--step--1` in `--dark-color2`,
-the names in weight 600. The aside follows the aside pattern above, with a share block. Body
-headings are `h2` at `--step-1`, well below the title, so a long post reads as
-one article rather than a stack of pages; a Paper post ends with Citation and
-Further Reading, and any post made with a generative model ends with the
-Declaration on Generative AI. Every rule below is scoped
-to `.blog-post`. Source code is a `pre` block on paper at `--step--2`, and
-inline `code` in a sentence a small monospace tint. A code listing takes its label as the
-`figcaption` of its figure.
+`.byline`, and is set off from the body by a rule. The aside follows the aside
+pattern above, with a share block. Which sections a post ends with is in
+[adding-content.md](adding-content.md#adding-a-blog-post).
+
+- `.byline`: who wrote the post and nothing else. "By" and the authors, linked,
+  with their role where it helps ("ARMADA doctoral candidates"), then "· Edited
+  by" and the editor if there is one. `--step--1` in `--dark-color2`, the names
+  in weight 600.
+- Body headings are `h2` at `--step-1`, well below the title, so a long post
+  reads as one article rather than a stack of pages.
+- Source code is a `pre` block on paper at `--step--2`, and inline `code` in a
+  sentence a small monospace tint. A code listing takes its label as the
+  `figcaption` of its figure.
+- These styles are scoped to `.blog-post`, so they do not reach other pages.
 
 ### Footer: `body > footer`
 
