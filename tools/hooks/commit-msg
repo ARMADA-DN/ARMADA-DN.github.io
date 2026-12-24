@@ -2,19 +2,19 @@
 #
 # Enforce the commit message format:
 #
-#     <type>(<scope>): <subject>[ [BOT]]
+#     <type>(<scope>)[!]: <subject>[ [BOT]]
 #
 # type    feat fix docs refactor perf test build ci chore style content
 # scope   optional, lowercase letters, digits and . _ / -
+# !       optional, marks a breaking change, right before the colon
 # subject imperative, lowercase first letter, no trailing full stop
 #
 # The subject line must be 72 characters or fewer. A trailing " [BOT]" marks a
 # commit written by an agent rather than by hand. It is optional, because this
 # hook checks hand-written commits too, but when it is present it must be
-# exactly that, at the end, and the commit must carry no attribution trailer.
+# exactly that, at the end, and the commit must carry no trailer.
 #
-# Enable once per clone:
-#     git config core.hooksPath .githooks
+# pre-commit runs it on every commit message; see .pre-commit-config.yaml.
 
 # Byte-wise matching, so [a-z] means ASCII a to z in every locale.
 LC_ALL=C
@@ -27,7 +27,8 @@ msg=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "$1" | sed '/./,$!d')
 subject=$(printf '%s\n' "$msg" | head -n 1)
 
 # The way out is for people only: an agent's commit is the one this hook
-# exists to hold to the format, and the git guard denies it --no-verify anyway.
+# exists to hold to the format, and an agent never uses --no-verify
+# (AGENTS.md, "Never route around a guard").
 fail() {
     echo "commit-msg: $1" >&2
     echo "  $subject" >&2
@@ -67,10 +68,11 @@ if printf '%s' "$body" | grep -iq '\[ *bot *\]'; then
     fail "the [BOT] marker must be the literal ' [BOT]' at the end of the subject"
 fi
 
-pattern='^(feat|fix|docs|refactor|perf|test|build|ci|chore|style|content)(\([a-z0-9._/-]+\))?: [a-z].*[^.]$'
+pattern='^(feat|fix|docs|refactor|perf|test|build|ci|chore|style|content)(\([a-z0-9._/-]+\))?!?: [a-z].*[^.]$'
 if ! printf '%s' "$body" | grep -Eq "$pattern"; then
-    fail "subject line does not match <type>(<scope>): <subject>" \
+    fail "subject line does not match <type>(<scope>)[!]: <subject>" \
 "  type      feat fix docs refactor perf test build ci chore style content
+  !         optional, a breaking change, right before the colon
   subject   imperative, lowercase first letter, no trailing full stop"
 fi
 
@@ -91,9 +93,11 @@ esac
 second=$(printf '%s\n' "$msg" | sed -n '2p')
 [ -n "$second" ] && fail "leave the second line blank"
 
-if [ -n "$bot" ] && printf '%s\n' "$msg" |
-        grep -Eiq '^co-authored-by:|generated with \[?claude'; then
-    fail "agent commits carry [BOT] and no attribution trailer"
+# Git decides what a trailer is. A person's commit may carry one, such as a
+# DCO Signed-off-by; an agent's carries none.
+if [ -n "$bot" ]; then
+    trailers=$(printf '%s\n' "$msg" | git interpret-trailers --parse)
+    [ -n "$trailers" ] && fail "agent commits carry [BOT] and no trailer" "$trailers"
 fi
 
 exit 0

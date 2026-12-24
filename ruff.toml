@@ -1,5 +1,5 @@
 # Ruff settings for the repository's Python tooling (tools/). The version is
-# pinned where ruff runs: .githooks/pre-commit and .github/workflows/lint.yml.
+# pinned in .pre-commit-config.yaml, which both the commit hooks and CI run.
 line-length = 100
 target-version = "py310"
 
