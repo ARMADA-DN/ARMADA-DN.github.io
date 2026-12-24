@@ -14,7 +14,6 @@
 /AGENTS.md
 /CONTRIBUTING.md
 /.gitignore
-/.gitidentity.example
 /.pagesignore
 /tools/
 /ruff.toml
