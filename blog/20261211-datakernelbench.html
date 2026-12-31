@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARMADA Blog: Can LLMs make SQL queries run faster on GPUs?</title>
+    <meta name="description" content="A DataKernelBench blog post following a sales query from SQL to a GPU kernel, and how a language model avoided building a joined table." />
+    <link rel="canonical" href="https://armada-dn.eu/blog/20261211-datakernelbench.html" />
+    <link rel="icon" type="image/png" href="/logos/armada-mark-512.png" />
+    <link rel="apple-touch-icon" href="/logos/armada-mark-180.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="ARMADA Doctoral Network" />
+    <meta property="og:title" content="ARMADA Blog: Can LLMs make SQL queries run faster on GPUs?" />
+    <meta property="og:description" content="A DataKernelBench blog post following a sales query from SQL to a GPU kernel, and how a language model avoided building a joined table." />
+    <meta property="og:url" content="https://armada-dn.eu/blog/20261211-datakernelbench.html" />
+    <meta property="og:image" content="https://armada-dn.eu/logos/armada-share.jpg" />
+    <meta property="og:image:alt" content="The ARMADA logo, with the Horizon Europe funding statement and the EU flag" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous" />
+
+    <!-- Pure: reset and responsive grid -->
+    <link rel="stylesheet" href="/pure-min.css" />
+    <link rel="stylesheet" href="/grids-responsive-min.css" />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <!-- Hero Section with SVG Overlay and Catchy Colors -->
+      <div class="hero">
+        <div class="hero-content">
+          <h1><a href="/"><img src="/logos/armada-logo-w-h.png" alt="ARMADA" id="h-logo" /></a></h1>
+          <p class="sub-heading">Reliable Conversational Domain-specific <br /> Data Exploration and Analysis</p>
+        </div>
+      </div>
+      <svg class="bottom" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path d="M0,192L360,192L720,224L1080,64L1440,96L1440,320L1080,320L720,320L360,320L0,320Z"></path></svg>
+    </header>
+
+    <nav class="site-nav" aria-label="Primary">
+      <div class="container">
+        <ul>
+          <li><a href="/">Home</a></li>
+          <li><a href="/candidates.html">Doctoral Candidates</a></li>
+          <li><a href="/blog/">Blog</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <div class="pure-g gutters">
+                <article class="main blog-post pure-u-1 pure-u-lg-2-3">
+                    <header class="blog-header">
+                        <p class="back-link"><a href="/blog/"><i class="fas fa-arrow-left"></i> All posts</a></p>
+                        <p class="post-meta"><time datetime="2026-12-11">December 11, 2026</time> · <span class="tag">Paper</span></p>
+                        <h1>Can LLMs make SQL queries run faster on GPUs?</h1>
+                        <p class="byline">By <a href="https://www.gokul.ch/" target="_blank" rel="noopener noreferrer">Gokul Karthik Kumar</a> · Edited by <a href="https://darelab.athenarc.gr/people/yifei/" target="_blank" rel="noopener noreferrer">Yifei Dong</a></p>
+                    </header>
+                    <p>Open an online store’s analytics dashboard and you might see a chart showing what share of last month’s revenue came from promotional products. Tomorrow the store will ask the same question over a slightly larger sales table. The SQL (structured query language) stays the same. Yesterday’s answer is already out of date.</p>
+                    <p>What if a large language model (LLM) could write a faster implementation once and the database could use it again tomorrow? We gave ten models 22 analytical queries and a working graphics processing unit (GPU) implementation for each. On one NVIDIA H100 GPU, the best configuration returned the expected answer on all 22 and cut their combined execution time from <strong>1.51 seconds to 0.71 seconds</strong>.</p>
+                    <p><a href="#try-q6">Try the Q6 tutorial</a> · <a href="https://aclanthology.org/2026.findings-emnlp.436/" target="_blank" rel="noopener noreferrer">Read the paper</a> · <a href="https://github.com/ARMADA-DN/datakernelbench" target="_blank" rel="noopener noreferrer">Explore the code</a></p>
+                    <section>
+                        <h2>What does a graphics chip have to do with a database?</h2>
+                        <p>GPUs made their name in gaming by rendering many pixels in parallel. Deep learning put that same idea to work on tensor calculations (calculations over multidimensional arrays). Now look at the sales query. Across millions of rows, it keeps asking the same questions. Is this sale in the right month? Was the product promotional? How much revenue did it contribute? Many groups of rows can undergo those checks independently before their totals are combined.</p>
+                        <p>A large table gives a GPU plenty of work. A recurring query gives a faster implementation plenty of chances to pay off. Researchers studying Amazon Redshift observed that customers repeatedly issued the same queries and that changes to the underlying data often made cached answers stale. <a href="https://www.amazon.science/publications/predicate-caching-query-driven-secondary-indexing-for-cloud-data-warehouses" target="_blank" rel="noopener noreferrer">Read the Redshift study</a>.</p>
+                        <p>In one interactive dashboard built by NVIDIA and Plotly, selecting a region triggered filters and chart updates over 308 million rows of census-derived data. On the hardware they tested, updates took 10–80 seconds per chart on a central processing unit (CPU) and 0.2–2 seconds on the GPU. At two seconds, you can spot something unusual in one region and immediately try its neighbor. <a href="https://developer.nvidia.com/blog/?p=34285" target="_blank" rel="noopener noreferrer">See the census dashboard case study</a>.</p>
+                        <p>The same GPUs a team uses to train and run language models can also run analytics. IBM is extending Presto (a distributed SQL query engine) so supported SQL operations can run on GPUs using Velox (an execution engine) and NVIDIA cuDF (a GPU DataFrame library). <a href="https://www.ibm.com/think/insights/your-ai-infrastructure-investment-can-do-more-with-gpu-accelerated-analytics" target="_blank" rel="noopener noreferrer">Read IBM’s example</a>. DataKernelBench asks the next question: once a query already runs on the GPU, can a model find work to eliminate?</p>
+                        <figure><img src="/images/blog/20261211-datakernelbench/tqp.gif" alt="Animated diagram: a generic Tensor Query Processor and compiled TorchPlan lead to bespoke CUDA/Triton kernels behind a locked gate. A Hulk figure labelled Code LLMs breaks the gate." /><figcaption>Performance rises from a generic TQP (Tensor Query Processor) to compiled TorchPlan to bespoke CUDA/Triton (GPU programming frameworks) kernels, but custom kernels require rare expertise and engineering effort, and are only worth it when a query runs millions of times. The animation shows a coding LLM (the Hulk) breaking through that barrier.</figcaption></figure>
+                        <p>A general-purpose tensor query processor (TQP) runs SQL using reusable operations written by engineers. A compiler can optimize those operations. Hand-writing a GPU kernel for each query takes specialist time. A coding LLM can draft the kernel, reducing the manual work needed to try a custom implementation.</p>
+                        <p>The generated code earns its place by returning the same answer and running faster than the compiled PyTorch version.</p>
+                    </section>
+                    <section id="try-q6">
+                        <h2>Give the model one query</h2>
+                        <p>Start with Q6, a simpler sales question from the TPC-H database benchmark. How much discount did we give on shipments in 1994 with a discount of 5–7% and a quantity below 24? Here are three illustrative sales.</p>
+                        <figure><img src="/images/blog/20261211-datakernelbench/sales.png" alt="Three illustrative sales rows with year, price, discount, quantity and contribution. Only the two rows with quantity below 24 and discount between 5 and 7 percent contribute, for a total of 27 dollars." /><figcaption>Three illustrative sales rows for Q6. The query asks for shipments in 1994 with a discount between 5% and 7% and a quantity below 24, so the middle row is excluded and the other contributions sum to $27.</figcaption></figure>
+                        <p>The answer is $27. Here is the SQL the computer receives.</p>
+                        <pre><code>SELECT
+    sum(l_extendedprice * l_discount) AS revenue
+FROM
+    lineitem
+WHERE
+    l_shipdate &gt;= CAST('1994-01-01' AS date)
+    AND l_shipdate &lt; CAST('1995-01-01' AS date)
+    AND l_discount BETWEEN 0.05
+    AND 0.07
+    AND l_quantity &lt; 24;</code></pre>
+                        <p>Microsoft Research’s <a href="https://www.microsoft.com/en-us/research/publication/query-processing-on-tensor-computation-runtimes/" target="_blank" rel="noopener noreferrer">Tensor Query Processor (TQP)</a> showed how to turn SQL queries into tensor programs. We use that idea in two steps. First, an LLM translates the SQL into a working program in PyTorch, a machine-learning library, called a TorchPlan. We check its answer against DuckDB (an in-process SQL database). For Q6, the PyTorch code marks the rows that pass the filters, pulls out their prices and discounts, and adds up the discount amounts.</p>
+                        <figure><figcaption>How TorchPlan selects and sums rows</figcaption><pre><code>mask = (
+    (l_shipdate_days &gt;= shipdate_lo_days)
+    &amp; (l_shipdate_days &lt; shipdate_hi_days)
+    &amp; (l_discount &gt;= discount_lo)
+    &amp; (l_discount &lt;= discount_hi)
+    &amp; (l_quantity &lt; quantity_hi)
+)
+return torch.sum(l_extendedprice[mask] * l_discount[mask])</code></pre></figure>
+                        <p><a href="https://kerneldf.com/blogs/datakernelbench/assets/code/q06_torchplan.py" target="_blank" rel="noopener noreferrer">Full TorchPlan</a></p>
+                        <p>Next, we give the checked TorchPlan to a coding LLM and ask it to write a custom kernel in either CUDA or Triton (two GPU programming frameworks). A kernel is a small program that runs on the GPU.</p>
+                        <p>Where could the model save work? In the TorchPlan above, if the steps run separately, the GPU writes the matching prices and discounts to temporary arrays, then reads those arrays back to calculate the total. The model’s Triton version skips that round trip through GPU memory. Each block checks its rows, loads prices only for the rows that pass, and adds up their discounts right away. Combining those steps in one kernel is called fusion.</p>
+                        <figure><figcaption>How Triton filters and sums within each block</figcaption><pre><code>price = tl.load(price_ptr + offs, mask=keep, other=0.0)
+contrib = tl.where(keep, price * discount, 0.0)
+block_sum = tl.sum(contrib, axis=0)
+tl.atomic_add(out_ptr, block_sum, sem="relaxed")</code></pre></figure>
+                        <p>In this snippet, <code>keep</code> marks the rows that passed the filters. Each block adds its subtotal to the shared total. For the three sample rows, the answer is still $27.</p>
+                        <p><a href="https://kerneldf.com/blogs/datakernelbench/assets/code/q06.sql" target="_blank" rel="noopener noreferrer">SQL source</a> · <a href="https://kerneldf.com/blogs/datakernelbench/assets/code/q06_triton.py" target="_blank" rel="noopener noreferrer">Triton source</a> · <a href="https://kerneldf.com/blogs/datakernelbench/assets/code/q06_cuda.py" target="_blank" rel="noopener noreferrer">CUDA source</a></p>
+                        <p><a href="https://colab.research.google.com/github/ARMADA-DN/datakernelbench/blob/main/artifacts/datakernelbench_tutorial.ipynb" target="_blank" rel="noopener noreferrer">Run Q6 in Colab</a></p>
+                        <p>Change the year. Does the same GPU kernel still agree with DuckDB? A Colab T4 GPU is enough to try it. Expect different timings from the H100 benchmark.</p>
+                    </section>
+                    <section>
+                        <h2>It compiled. Would you trust the answer?</h2>
+                        <p>A generated kernel has to do more than compile: it must return the correct answer and be faster than the compiled TorchPlan. We compare each candidate’s output with the validated reference (the expected answer, already checked against DuckDB), then time the whole query after a warmup run (a first run to warm up the GPU). A candidate earns adoption when it is correct and at least 1.05× as fast as compiled TorchPlan. The model can use errors, output differences and timing feedback to revise its code over up to ten rounds. Queries without an acceptable candidate keep the baseline implementation.</p>
+                        <p>We also vary what the model can change. In <strong>core</strong> mode it can rewrite the tensor calculations. In <strong>full</strong> mode it can change how tables are filtered, joined and prepared, while preserving the query’s external interface. In our prompt tests, details about the data, such as table sizes, column types, and memory footprint, helped more than GPU specs.</p>
+                    </section>
+                    <section>
+                        <h2>Do we need the joined table?</h2>
+                        <p>Remember the promotional-sales chart? That is Q14. To calculate the promotional share, we need total revenue and the portion attributable to promotional parts. A straightforward implementation joins sales with part details. GPT-5.5 recognized that checking which part IDs are promotional is enough for the numerator.</p>
+                        <figure><img src="/images/blog/20261211-datakernelbench/join.png" alt="Two ways to compute promotional revenue. Materialize the join: sales plus part records become joined rows, then promotional and total revenue. Probe a compact lookup: promotional part IDs are checked while scanning each sale, then promotional and total revenue." /><figcaption>Both routes compute the same percentage. The left route materializes the join; the right route probes a compact lookup, avoiding writing and reading the intermediate joined table.</figcaption></figure>
+                        <p>On Q14, the compact-lookup rewrite reached <strong>11.2×</strong> over compiled TorchPlan. Other generated CUDA implementations that kept the cuDF merge landed near <strong>1.07×</strong>. Making the arithmetic faster would still leave the cost of the join in place. Across the benchmark, <strong>21 of 22</strong> GPT-5.5 CUDA-full implementations kept cuDF for string or DataFrame (table-like) operations and used custom CUDA for numeric work.</p>
+                    </section>
+                    <section>
+                        <h2>Would you do this for every query?</h2>
+                        <p>Across all 22 TPC-H queries at scale factor 10 (SF10) on one H100, GPT-5.5 with full-query CUDA achieved 2.11× overall speedup and matched every reference output. Think of a dashboard that scans millions of sales on each refresh. The scan gives the GPU plenty of work it can do in parallel, and each refresh can reuse the same optimized kernel.</p>
+                        <figure><img src="/images/blog/20261211-datakernelbench/combined.png" alt="Bar chart of combined runtime for the 22 queries: compiled TorchPlan 1.51 seconds, Sirius GPU engine 1.10 seconds, GPT-5.5 CUDA-full 0.71 seconds. Lower is faster." /><figcaption>Combined runtime for the 22 queries at TPC-H scale factor 10 (SF10) on one NVIDIA H100 GPU: compiled TorchPlan 1.51 s, Sirius 1.10 s and GPT-5.5 CUDA-full 0.71 s. The TorchPlan pipeline starts with tables already loaded on the GPU; lower is faster and the values are from Table 1 of the paper.</figcaption></figure>
+                        <figure><img src="/images/blog/20261211-datakernelbench/runtime.png" alt="Bar chart of the runtime of the 22 TPC-H queries on one H100 GPU, comparing Sirius, compiled TorchPlan and GPT-5.5. Queries are grouped by the number of tables they reference; lower bars are faster." /><figcaption>Runtime for each of the 22 queries on one NVIDIA H100 GPU. Each group is one query; lower bars mean faster execution. The brackets below group queries by the number of tables they reference, and the Mean bars average each method across the queries. GPT-5.5 tended to lead on queries that touched fewer tables, while Sirius was stronger on broader multi-table queries.</figcaption></figure>
+                        <p><a href="https://vldb.org/cidrdb/2026/rethinking-analytical-processing-in-the-gpu-era.html" target="_blank" rel="noopener noreferrer">Sirius</a>, a GPU SQL engine, doubled the compiled baseline’s speed on 12 queries, while GPT-5.5 did so on 10. The whole workload still finished sooner with GPT-5.5. Saving a lot of time on an expensive query can matter more than winning several short ones.</p>
+                        <p><strong>Scaling to larger datasets.</strong> In a proof of concept, Dask-cuDF, a library that lets cuDF process data in chunks, loaded data as needed, letting us run queries on a dataset larger than GPU memory. We also demonstrated multi-GPU execution in the same experiment by distributing those chunks across four GPUs. See the <a href="https://aclanthology.org/2026.findings-emnlp.436/" target="_blank" rel="noopener noreferrer">paper</a> and <a href="https://docs.google.com/presentation/d/1vb8OnrGOKMKyo808_oB7t_PNsoIknI9t1vRktPPtt6A/edit" target="_blank" rel="noopener noreferrer">presentation</a> for the setup and results, or <a href="https://huggingface.co/datasets/kerneldf/datakernelbench" target="_blank" rel="noopener noreferrer">browse the dataset</a> to explore more queries.</p>
+                        <p>For a single order lookup, an index already keeps the work small. For a recurring scan over millions of sales, a specialized kernel has more room to help. The practical questions are how often the query runs, how much time the new code saves per run, and whether it still works as the data changes. Tomorrow morning’s dashboard is a good place to start.</p>
+                    </section>
+                    <section id="citation">
+                        <h2>Citation</h2>
+                        <p>If you found this post useful or use DataKernelBench in your work, please cite our paper.</p>
+                        <pre><code>@inproceedings{datakernelbench,
+  title={DataKernelBench: Can LLMs Optimize Database Queries on GPUs?},
+  author={Kumar, Gokul Karthik and Perlitz, Yotam and Lammie, Corey and Giovannini, Andrea and Hose, Katja},
+  booktitle={Findings of the Association for Computational Linguistics: EMNLP 2026},
+  pages={9153--9168},
+  year={2026}
+}</code></pre>
+                    </section>
+                    <section id="further-reading">
+                        <h2>Further Reading</h2>
+                        <p><a href="https://kerneldf.com/datakernelbench/" target="_blank" rel="noopener noreferrer">Project page</a>  ·  <a href="https://github.com/ARMADA-DN/datakernelbench" target="_blank" rel="noopener noreferrer">Code</a>  ·  <a href="https://aclanthology.org/2026.findings-emnlp.436/" target="_blank" rel="noopener noreferrer">Paper</a></p>
+                    </section>
+                    <section id="generative-ai">
+                        <h2>Declaration on Generative AI</h2>
+                        <p>During the preparation of this blog, the author used OpenAI GPT-6 through ChatGPT to assist with language editing, paraphrasing, and grammar and spelling checks. After using this tool, the author reviewed the content as needed and takes full responsibility for the content of the blog.</p>
+                    </section>
+                </article>
+                <aside class="aside pure-u-1 pure-u-lg-1-3">
+                    <img src="/logos/armada-logo-c-v.png" alt="" class="logo" />
+
+                    <div class="follow">
+                        <p class="follow-label">Share this post</p>
+                        <a class="follow-link" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Farmada-dn.eu%2Fblog%2F20261211-datakernelbench.html" target="_blank" rel="noopener noreferrer">
+                            <span><i class="fab fa-linkedin"></i> LinkedIn</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+
+                    <h3><i class="fas fa-file-alt"></i> Paper Information</h3>
+                    <p><strong>Authors:</strong> Gokul Karthik Kumar, Yotam Perlitz, Corey Lammie, Andrea Giovannini, and Katja Hose</p>
+                    <p><strong>Paper:</strong> <a href="https://aclanthology.org/2026.findings-emnlp.436/" target="_blank" rel="noopener noreferrer">DataKernelBench: Can LLMs Optimize Database Queries on GPUs?</a></p>
+                    <p><strong>Conference:</strong> Findings of the Association for Computational Linguistics: EMNLP 2026</p>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="pure-g gutters">
+                <div class="funding pure-u-1 pure-u-md-2-3">
+                    <img class="eu-logo" src="/euflag.png" alt="EU Flag" />
+                    <p>
+                        <strong>Funded by the European Union.</strong>
+                        The ARMADA project has received funding from Horizon Europe Program for Research and Innovation under the action Horizon-MSCA Doctoral Networks, Grant Agreement No. <a href="https://cordis.europa.eu/project/id/101168951" target="_blank" rel="noopener noreferrer">101168951</a>,
+                        and from the Swiss State Secretariat for Education, Research and Innovation (SERI) under SBFI No. 24.00005.
+                    </p>
+                </div>
+                <div class="contact pure-u-1 pure-u-md-1-3">
+                    <p><a href="mailto:project.armada@ateneo.univr.it"><i class="fas fa-envelope"></i> project.armada@ateneo.univr.it</a></p>
+                    <p>
+                        <a href="https://www.linkedin.com/company/107306168/"><i class="fab fa-linkedin"></i> LinkedIn</a>
+                        <a href="https://github.com/ARMADA-DN/"><i class="fab fa-github"></i> GitHub</a>
+                    </p>
+                </div>
+            </div>
+            <p class="fineprint">
+                Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Commission. Neither the European Union nor the granting authority can be held responsible for them.
+                &copy; ARMADA Project | EU Research Initiative
+            </p>
+        </div>
+    </footer>
+  </body>
+</html>
