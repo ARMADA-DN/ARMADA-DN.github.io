@@ -17,13 +17,43 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link",
-        "meta", "source", "track", "wbr", "path", "circle", "rect", "line",
-        "polygon", "polyline", "ellipse", "stop"}
+VOID = {
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "source",
+    "track",
+    "wbr",
+    "path",
+    "circle",
+    "rect",
+    "line",
+    "polygon",
+    "polyline",
+    "ellipse",
+    "stop",
+}
 
 # Presentation lives in the stylesheet: docs/design.md and the site rules.
-PRESENTATION_ATTRS = {"style", "fill", "stroke", "stroke-width", "fill-opacity",
-                      "stop-color", "opacity", "align", "bgcolor", "border"}
+PRESENTATION_ATTRS = {
+    "style",
+    "fill",
+    "stroke",
+    "stroke-width",
+    "fill-opacity",
+    "stop-color",
+    "opacity",
+    "align",
+    "bgcolor",
+    "border",
+}
 
 # Classes that come from outside styles.css and need no rule of their own.
 EXTERNAL_CLASS = re.compile(r"^(pure-.*|fa[srb]?|fa-.*)$")
@@ -77,7 +107,9 @@ class _Page(HTMLParser):
             return
         line = self.getpos()[0]
         if not self.stack or self.stack[-1][0] != tag:
-            opened = f"<{self.stack[-1][0]}> from line {self.stack[-1][1]}" if self.stack else "nothing"
+            opened = (
+                f"<{self.stack[-1][0]}> from line {self.stack[-1][1]}" if self.stack else "nothing"
+            )
             self.errors.append(f"line {line}: </{tag}> closes {opened}")
             return
         self.stack.pop()
@@ -102,8 +134,17 @@ def _check_page(path: Path, known_classes: set[str], titles: dict[str, str]) -> 
             errors.append(f"line {line}: {ref} does not exist")
 
     # The head pattern in docs/adding-content.md.
-    for key in ("charset", "viewport", "description", "canonical", "icon",
-                "og:title", "og:description", "og:url", "og:image"):
+    for key in (
+        "charset",
+        "viewport",
+        "description",
+        "canonical",
+        "icon",
+        "og:title",
+        "og:description",
+        "og:url",
+        "og:image",
+    ):
         if not page.head.get(key):
             errors.append(f"head: no {key}")
     title = " ".join(page.title.split())
@@ -140,11 +181,14 @@ def _check_asset_table() -> list[str]:
         cells = row.split("|")
         if len(cells) > 3 and cells[2].strip() in ("site", "doc"):
             listed.update(p.strip(" `/") for p in cells[1].split(","))
-    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True,
-                             text=True, check=True).stdout.split()
+    tracked = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
     roots = {path.split("/")[0] for path in tracked}
-    return [f"{entry} is tracked but not in the README's asset table"
-            for entry in sorted(roots - listed)]
+    return [
+        f"{entry} is tracked but not in the README's asset table"
+        for entry in sorted(roots - listed)
+    ]
 
 
 def main() -> int:

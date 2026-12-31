@@ -1,0 +1,24 @@
+# Runs the site's static checks and the commit hooks on every pull request to
+# main and on every push to it. The hooks and their versions come from
+# .pre-commit-config.yaml, the same file a clone installs.
+name: Lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the site
+        run: python3 tools/lint.py
+      # pipx comes with the runner image, so no setup step is needed.
+      - name: Run the commit hooks on every file
+        run: pipx run pre-commit==4.7.0 run --all-files --show-diff-on-failure

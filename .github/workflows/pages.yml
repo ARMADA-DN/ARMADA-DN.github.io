@@ -26,6 +26,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # A push straight to main skips pull request checks; never publish a
+      # site that fails them.
+      - name: Check the site
+        run: python3 tools/lint.py
       - uses: actions/configure-pages@v6
       - name: Stage the site
         run: sh .github/pages-stage.sh
